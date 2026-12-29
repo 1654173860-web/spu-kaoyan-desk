@@ -137,8 +137,8 @@ main{min-width:0;padding:20px max(24px,env(safe-area-inset-right,0px)) 56px max(
 .minibar i{display:block;height:100%;border-radius:3px}
 .tile.pri .minibar{background:rgba(255,255,255,.24)}
 .tile.pri .minibar i{background:var(--t3)}
-.mini-pharm{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:2px;font-size:.72rem}
-.mini-pharm span{display:flex;align-items:center;gap:4px;white-space:nowrap}
+.mini-pharm{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:2px;font-size:.76rem}
+.mini-pharm span{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
 .hand{font-family:var(--f-hand);color:var(--b);font-size:1.25rem;line-height:1.2}
 
 /* 通用组件 */
@@ -537,7 +537,8 @@ svg text{fill:var(--muted);font-size:11px;font-family:var(--f-num)}
   .hero .mark{width:190px;height:190px}
   .tile .go{display:none}
   .tile .tv{font-size:1.55rem}
-  .sc-row{grid-template-columns:minmax(0,1fr) auto}.sc-bar{grid-column:1 / 3;grid-row:2}.sc-parts{grid-column:1 / 3}
+  .tile .ts{white-space:normal;line-height:1.35;font-size:.75rem}
+  .sc-row{grid-template-columns:minmax(0,1fr) auto}.sc-bar{grid-column:1 / 3;grid-row:2;margin-top:14px}.sc-parts{grid-column:1 / 3}
   .sc-ring{width:108px;height:108px}.sc-total{font-size:2rem}
   .chmap .pb{display:none}
   .tabbar{display:grid;grid-template-columns:repeat(5,1fr);align-items:end;position:fixed;left:0;right:0;bottom:0;z-index:40;background:color-mix(in srgb,var(--paper) 96%,transparent);backdrop-filter:blur(12px);border-top:1.5px dashed rgba(42,36,48,.35);padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px))}
@@ -1174,8 +1175,9 @@ function vHome() {
     '<span class="tt"><b>' + title + '</b><span class="ic">' + ico(icon) + "</span></span>" +
     (val ? '<span class="tv num">' + val + "</span>" : "") + (extra || "") +
     (sub ? '<span class="ts">' + sub + "</span>" : "") + '<span class="go">' + goTxt + " →</span></button>";
-  const pharmMini = '<div class="mini-pharm">' + PHARM_KEYS.map(k => '<span>' + sdot(k) + SUBJ[k].short + ' <b class="num">' + predict(k).score + '</b>/' + (s.targets[k] || 0) + '</span>').join("") + '</div>';
   const examRange = s.examEndDate && s.examEndDate !== s.examDate ? s.examDate.slice(5) + "～" + s.examEndDate.slice(5) : s.examDate.slice(5);
+  const predDiff = tp.score >= tt ? "已达到目标分" : "还差 " + (tt - tp.score) + " 分";
+  const predSub = predDiff + " · " + SK.map(k => SUBJ[k].short + " " + predict(k).score).join(" ");
   return '<div class="home-wrap">' +
     '<section class="hero"><div class="ph" style="background-image:' + photoCSS() + '"></div>' + markW() +
       '<div class="stamp">沈药<br>见<small>' + SCHOOL.examYear + '</small></div>' +
@@ -1192,7 +1194,7 @@ function vHome() {
       '<section class="tiles">' +
         tile("focus", "pri", "focus", running ? "专注中" : "开始专注", (tMin / 60).toFixed(1) + "<small>小时</small>", "当期目标 " + (goal / 60).toFixed(0) + " 小时（" + dailyGoalLabel() + "）· " + pomos + " 个番茄", '<div class="minibar"><i style="width:' + (clamp(tMin / goal, 0, 1) * 100) + '%"></i></div>', running ? "回到计时" : "开始") +
         tile("today", "", "list", "今天", (tds.length - done) + "<small>待办 · " + due + " 复习</small>", next ? "下一项：" + esc(next.title) : tds.length ? "待办都已完成" : "一键添加今日任务", "", "去处理") +
-        tile("progress", "", "prog", "预估总分", tp.score + "<small>/ " + tt + "（满分 500）</small>", "专业课 " + tp.pharm.score + "/" + pharmTarget() + " · 英语 " + tp.eng.score + " · 政治 " + tp.pol.score, pharmMini, "看各科与提分") +
+        tile("progress", "", "prog", "预估分", tp.score + "<small>/ " + tt + "</small>", predSub, "", "看怎么提分") +
         tile("cards", "goldcard", "card", "背诵闪卡", fdue + "<small>张待刷 / 共 " + fTotal + "</small>", "有机机理 · 分析公式 · 生化代谢 · 单词 · 政治", "", "开始翻卡") +
         tile("mistakes", "", "cam", "错题本", openM + "<small>道未弄懂</small>", "本周新增 " + newM + " 道 · 支持 A4 打印与转闪卡", "", "拍一道") +
         tile("report", "", "doc", "本周复盘", (wMin / 60).toFixed(1) + "<small>小时</small>", ws.slice(5).replace("-", ".") + " — " + addDays(ws, 6).slice(5).replace("-", ".") + " · 自用周报可导出", "", "写复盘") +
@@ -1409,7 +1411,7 @@ function scoreCard() {
     '<div class="sc-sum"><div class="small muted">预估初试总分（满分 500）</div><div class="sc-total num">' + tp.score + '<small> 分</small></div><div class="small">波动区间 <b class="num">' + tp.lo + "–" + tp.hi + '</b> · ' + (tp.score >= tt ? '<span class="ok">已达目标</span>' : '距目标还差 <b class="warn num">' + (tt - tp.score) + '</b> 分') + '</div><div class="legend" style="margin-top:8px">' + [3, 1, 2, 0].map(i => '<span><i style="background:' + LV[i][2] + '"></i>' + LV[i][1] + "</span>").join("") + '<span><i style="background:var(--fg);width:2px"></i>目标分</span></div></div></div>' +
     '<div class="pharm-banner"><div><b>专业课综合（有机 + 生化 + 分析）</b><div class="small muted">' + esc(pharmCodeText()) + ' · 满分 300 · 目标 ' + pharmTarget() + '</div></div>' +
       '<div class="row" style="gap:16px"><span class="num"><b style="font-size:1.6rem;color:var(--b)">' + tp.pharm.score + '</b> / 300 <span class="' + (tp.pharm.score >= pharmTarget() ? "ok" : "warn") + '">' + (tp.pharm.score >= pharmTarget() ? "+" : "") + (tp.pharm.score - pharmTarget()) + '</span></span>' +
-      '<span class="small">' + PHARM_KEYS.map(k => sdot(k) + " " + SUBJ[k].short + ' <b class="num">' + predict(k).score + '</b>/' + S().targets[k]).join(" &nbsp; ") + '</span></div></div>' +
+      '<span class="small row" style="gap:4px 12px">' + PHARM_KEYS.map(k => '<span style="display:inline-flex;align-items:center;gap:4px;white-space:nowrap">' + sdot(k) + " " + SUBJ[k].short + ' <b class="num">' + predict(k).score + '</b>/' + S().targets[k] + '</span>').join("") + '</span></div></div>' +
     rows + '<p class="small muted" style="margin:10px 0 0">估算规则：各科知识点按分值加权（高频 ×2），熟练 90%、学过 60%、薄弱 35%、未学 10%；录入套卷成绩后按「近 3 套 70% + 掌握度 30%」修正。</p></div>';
 }
 function gainCard() {
