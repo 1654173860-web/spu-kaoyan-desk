@@ -1,4 +1,4 @@
-const CACHE = "spu-kaoyan-desk-v6";
+const CACHE = "spu-kaoyan-desk-v7";
 const ASSETS = [
   "./",
   "./index.html",
